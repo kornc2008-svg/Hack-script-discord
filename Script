@@ -1,0 +1,39 @@
+// Save as bot.js
+// Requires: node >=16, npm install discord.js@14
+const { Client, GatewayIntentBits, Partials } = require('discord.js');
+
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent,
+  ],
+  partials: [Partials.Channel]
+});
+
+const PREFIX = '!';
+
+client.once('ready', () => {
+  console.log(`Logged in as ${client.user.tag}`);
+});
+
+client.on('messageCreate', async (message) => {
+  if (message.author.bot) return;
+  if (!message.content.startsWith(PREFIX)) return;
+
+  const args = message.content.slice(PREFIX.length).trim().split(/\s+/);
+  const cmd = args.shift().toLowerCase();
+
+  if (cmd === 'ping') {
+    const sent = await message.channel.send('Pinging...');
+    sent.edit(`Pong! Latency: ${sent.createdTimestamp - message.createdTimestamp}ms`);
+  } else if (cmd === 'userinfo') {
+    const user = message.mentions.users.first() || message.author;
+    message.channel.send(`User: ${user.tag}\nID: ${user.id}\nCreated: ${user.createdAt.toUTCString()}`);
+  } else if (cmd === 'help') {
+    message.channel.send('Commands: `!ping`, `!userinfo [@user]`, `!help`');
+  }
+});
+
+// put your bot token in an environment variable for safety, e.g. DISCORD_BOT_TOKEN
+client.login(process.env.DISCORD_BOT_TOKEN);
